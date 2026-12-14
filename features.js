@@ -98,7 +98,7 @@ function openDetails(item, push = true, picked = false) {
   selectedRestaurant = item;
   byId('personal-form').hidden = false;
   byId('details-heading').textContent = item.name;
-  byId('restaurant-details').innerHTML = popupHtml(item) + (!item.coords ? '<p class="unmapped-note">This record has no valid map coordinates. Venue links are still available.</p>' : '');
+  byId('restaurant-details').innerHTML = popupHtml(item, { showName: false }) + (!item.coords ? '<p class="unmapped-note">This record has no valid map coordinates. Venue links are still available.</p>' : '');
   const personal = personalFor(item);
   byId('detail-favourite').checked = personal.favourite;
   byId('detail-status').value = personal.status;
@@ -117,7 +117,7 @@ function showRestaurantMap(item) {
   // The selected restaurant can be outside the currently filtered marker set (e.g. a shared link).
   if (typeof detailMarker !== 'undefined' && detailMarker) map.removeLayer(detailMarker);
   detailMarker = L.marker([item.coords.lat, item.coords.lon], { title: item.name, alt: item.name }).addTo(map).bindPopup(popupHtml(item));
-  map.setView([item.coords.lat, item.coords.lon], 15);
+  map.setView([item.coords.lat, item.coords.lon], 15, cameraOptions());
   decorateMarker(detailMarker, item);
   detailMarker.openPopup();
 }
@@ -172,7 +172,7 @@ byId('load-more').addEventListener('click', () => {
 byId('search-map-area').addEventListener('click', () => {
   const bounds = map.getBounds();
   clearLocation();
-  map.fitBounds(bounds);
+  map.fitBounds(bounds, cameraOptions());
   mapBoundsFilter = { south: bounds.getSouth(), north: bounds.getNorth(), west: bounds.getWest(), east: bounds.getEast() };
   // Wrapped world copies must use canonical longitudes; a full world span needs no longitude filter.
   if (mapBoundsFilter.east - mapBoundsFilter.west >= 360) { mapBoundsFilter.west = -180; mapBoundsFilter.east = 180; }
@@ -182,7 +182,12 @@ byId('search-map-area').addEventListener('click', () => {
   render();
   showView('results');
 });
-byId('clear-map-area').addEventListener('click', () => { mapBoundsFilter = null; byId('clear-map-area').hidden = true; render(); });
+byId('clear-map-area').addEventListener('click', () => {
+  mapBoundsFilter = null;
+  byId('clear-map-area').hidden = true;
+  byId('search-map-area').focus();
+  render();
+});
 
 function shortlistState(includeLocation) {
   const filters = Object.fromEntries(Object.keys(filterLabels).map(field => [field, byId(field).value]));
@@ -199,11 +204,17 @@ function buildShortlistLink(includeLocation = false) {
 }
 byId('share-shortlist').addEventListener('click', () => {
   byId('share-panel').hidden = false;
+  byId('share-shortlist').ariaExpanded = 'true';
   byId('share-link').value = '';
   byId('share-location').checked = false;
   byId('share-message').textContent = 'This shares category and text filters, not personal collection filters. Nearby and map-area filters are excluded unless you opt in.';
+  byId('share-heading').focus();
 });
-byId('close-share').addEventListener('click', () => { byId('share-panel').hidden = true; byId('share-shortlist').focus(); });
+byId('close-share').addEventListener('click', () => {
+  byId('share-panel').hidden = true;
+  byId('share-shortlist').ariaExpanded = 'false';
+  byId('share-shortlist').focus();
+});
 byId('build-share').addEventListener('click', () => {
   byId('share-link').value = buildShortlistLink(byId('share-location').checked);
   byId('share-message').textContent = 'Link ready. It will show the current live spreadsheet when opened; restaurant data can change.';

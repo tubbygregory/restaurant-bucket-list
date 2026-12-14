@@ -1,6 +1,6 @@
 'use strict';
 const viewNames = ['map', 'find', 'filters', 'results', 'details', 'more'];
-const captions = { map: 'Your next great meal', find: 'Step 1 · Find a place', filters: 'Step 2 · Make it yours', results: 'Step 3 · Choose a restaurant', details: 'Restaurant details', more: 'Installation, updates & live data' };
+const captions = { map: 'Loading restaurants…', find: 'Step 1 · Find a place', filters: 'Step 2 · Make it yours', results: 'Step 3 · Choose a restaurant', details: 'Restaurant details', more: 'Installation, updates & live data' };
 let currentView = 'map';
 function showView(view, push = true, focus = true) {
   if (!viewNames.includes(view)) view = 'map';
@@ -15,8 +15,9 @@ function showView(view, push = true, focus = true) {
   document.getElementById('view-back').hidden = view === 'map';
   document.getElementById('view-caption').textContent = view === 'map' && typeof mapSummary !== 'undefined' ? mapSummary : captions[view];
   document.querySelector('.header-find').hidden = view !== 'map';
-  document.querySelectorAll('[data-view]').forEach(button => {
-    const active = button.dataset.view === view || (view === 'filters' && button.closest('.bottom-nav') && button.dataset.view === 'find');
+  const parent = { filters: 'find', details: 'results' }[view];
+  document.querySelectorAll('.search-steps [data-view], .bottom-nav [data-view]').forEach(button => {
+    const active = button.dataset.view === view || (button.closest('.bottom-nav') && button.dataset.view === parent);
     if (active) button.setAttribute('aria-current', button.closest('.search-steps') ? 'step' : 'page');
     else button.removeAttribute('aria-current');
   });
