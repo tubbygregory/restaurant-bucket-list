@@ -14,7 +14,7 @@ const table = {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args: ['--no-sandbox'] });
   try {
-    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 667, height: 375 }]) {
+    for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }, { width: 667, height: 375 }, { width: 320, height: 568 }]) {
       const context = await browser.newContext({ viewport, permissions: ['geolocation'], geolocation: { latitude: 51.5, longitude: -0.1 } });
       const page = await context.newPage();
       const errors = [];
@@ -38,6 +38,12 @@ const table = {
         assert.ok(box.height > viewport.height * .65, `Map must use most of the screen: ${box.height}`);
         assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= viewport.width);
       };
+      const checkReflow = async () => {
+        const overflowing = await page.locator('.app-header, .bottom-nav, #workspace, .search-steps, .actions').evaluateAll(groups =>
+          groups.filter(el => el.getClientRects().length && el.scrollWidth > el.clientWidth + 1)
+            .map(el => el.id || el.className));
+        assert.deepEqual(overflowing, []);
+      };
       const auditView = async () => {
         if (!process.env.AXE_PATH) return;
         await page.addScriptTag({ path: process.env.AXE_PATH });
@@ -45,6 +51,8 @@ const table = {
         assert.deepEqual(audit.violations.map(({ id, nodes }) => ({ id, count: nodes.length })), []);
       };
       await checkMap();
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('.header-find').evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineWidth === '3px'), true);
       await auditView();
       await page.screenshot({ path: `/tmp/restaurant-audit/navigation-map-${viewport.width}.png` });
       await page.locator('.header-find').click();
@@ -70,7 +78,7 @@ const table = {
       await page.goBack();
       assert.equal(await page.locator('#view-results').isVisible(), true);
       await auditView();
-      await page.getByRole('button', { name: 'Near venue · 0.0 miles' }).click();
+      await page.getByRole('button', { name: 'Show on map: Near venue', exact: true }).click();
       assert.equal(await page.locator('#workspace').isVisible(), false);
       await checkMap();
       assert.equal(await page.locator('.leaflet-popup-content a').getAttribute('href'), 'https://maps.google.com/?q=near');
@@ -89,6 +97,17 @@ const table = {
       await page.getByText('Install this app', { exact: true }).click();
       assert.equal(await page.locator('#install-help').isVisible(), true);
       await auditView();
+      if (viewport.width === 320) {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.waitForFunction(() => !map.options.inertia && cameraOptions().animate === false);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await page.waitForFunction(() => map.options.inertia);
+        await page.addStyleTag({ content: ':root { font-size: 200%; }' });
+        for (const view of ['more', 'map', 'find', 'results']) {
+          await page.locator('.bottom-nav [data-view="' + view + '"]').click();
+          await checkReflow();
+        }
+      }
       await page.locator('.bottom-nav [data-view="map"]').click();
       await page.evaluate(() => navigator.serviceWorker.ready);
       await page.reload();
@@ -99,6 +118,7 @@ const table = {
       await page.reload();
       await page.waitForFunction(() => document.querySelector('#status').textContent.includes('cached'));
       assert.match(await page.locator('#status').innerText(), /2\/3 rows mapped/);
+      assert.match(await page.locator('#view-caption').innerText(), /Live data unavailable\. Refresh in More/);
       assert.deepEqual(errors, []);
       console.log(`PASS ${viewport.width}×${viewport.height}: step navigation, retained filters, browser Back, nearby, map space, accessibility, offline reload`);
       await context.close();

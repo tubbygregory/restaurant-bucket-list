@@ -32,7 +32,7 @@ Explore restaurants initially shows 30 matches; Load more adds the next 30 until
 
 Installed apps show an Update app button when a new service worker is waiting. Click it to activate and reload; an ordinary first install does not force a reload. Automated accessibility checks can be included in browser tests with `AXE_PATH=/path/to/axe.min.js node tests/browser.cjs`. See `AUDIT.md` for audit scope, evidence and remaining limitations.
 
-Navigation state uses URL fragments under the existing repository path. `navigation.js` manages the visible view, heading focus and map resizing; the service worker caches it and normalises navigation fragments for offline reload. The app cache is now v5. Navigation tests check that the map occupies more than 65% of each tested viewport, with controls entirely off the map screen.
+Navigation state uses URL fragments under the existing repository path. `navigation.js` manages the visible view, heading focus and map resizing; the service worker caches it and normalises navigation fragments for offline reload. Navigation tests check that the map occupies more than 65% of each tested viewport, with controls entirely off the map screen.
 
 ## Personal collection and discovery
 

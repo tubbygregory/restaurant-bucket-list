@@ -5,7 +5,7 @@
 
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="An interactive restaurant bucket-list map, updated from Google Sheets.">
+  <meta name="description" content="Find restaurants on an interactive map, filter by cuisine or location, and save places to try.">
   <meta name="theme-color" content="#164e43">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,124 +14,148 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>Restaurant Bucket List Map</title>
+  <link rel="canonical" href="https://tubbygregory.github.io/restaurant-bucket-list/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Restaurant Bucket List Map">
+  <meta property="og:description" content="Find restaurants on an interactive map, filter by cuisine or location, and save places to try.">
+  <meta property="og:url" content="https://tubbygregory.github.io/restaurant-bucket-list/">
+  <meta property="og:image" content="https://tubbygregory.github.io/restaurant-bucket-list/icons/social-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Restaurant Bucket List title beside a map pin with a fork and knife.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Restaurant Bucket List Map">
+  <meta name="twitter:description" content="Find restaurants on an interactive map, filter by cuisine or location, and save places to try.">
+  <meta name="twitter:image" content="https://tubbygregory.github.io/restaurant-bucket-list/icons/social-preview.png">
+  <meta name="twitter:image:alt" content="Restaurant Bucket List title beside a map pin with a fork and knife.">
   <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./vendor/leaflet.markercluster/MarkerCluster.css">
   <link rel="stylesheet" href="./vendor/leaflet.markercluster/MarkerCluster.Default.css">
   <script src="./theme.js"></script>
   <style>
-    :root { color-scheme: light; --ink: #173f36; --muted: #59665f; --line: #d9dfd6; --paper: #faf9f4; --accent: #a04c2c; --surface: #fff; --hover: #edf1e9; --primary: #173f36; --on-primary: #fff; --primary-hover: #245d50; --focus: #a04c2c; --link: #245c4d; --error: #923d26; --notice: #f3e9df; --map: #e5ebe4; --cluster: #c9d8c9; --control-border: #aebdb0; }
-    :root[data-theme="dark"] { color-scheme: dark; --ink: #edf4ef; --muted: #b5c5bd; --line: #60776c; --paper: #14221d; --accent: #ffb48e; --surface: #21362d; --hover: #304c3f; --primary: #b5dfcb; --on-primary: #10261c; --primary-hover: #d5f5e4; --focus: #ffc49f; --link: #b5dfcb; --error: #ffbaaa; --notice: #422f24; --map: #263b32; --cluster: #365f4d; --control-border: #80998c; }
-    :root[data-theme="contrast"] { color-scheme: dark; --ink: #fff; --muted: #fff; --line: #fff; --paper: #000; --accent: #ffff00; --surface: #000; --hover: #222; --primary: #ffff00; --on-primary: #000; --primary-hover: #fff; --focus: #00ffff; --link: #ffff00; --error: #ffbbaa; --notice: #000; --map: #000; --cluster: #fff; --control-border: #fff; }
+    :root { color-scheme: light; --ink: #173f36; --muted: #495f55; --line: #d4e2db; --paper: #faf9f4; --accent: #a04c2c; --surface: #fff; --hover: #ebf2ee; --primary: #173f36; --on-primary: #fff; --primary-hover: #245d50; --focus: #a04c2c; --link: #245c4d; --error: #923d26; --notice: #f3e9df; --map: #e2ede7; --cluster: #c4d9ce; --control-border: #aebeb6; --map-shadow: hsl(156 45% 17% / .26); }
+    :root[data-theme="dark"] { color-scheme: dark; --ink: #edf4ef; --muted: #b5c5bd; --line: #60776c; --paper: #14221d; --accent: #ffb48e; --surface: #21362d; --hover: #304c3f; --primary: #b5dfcb; --on-primary: #10261c; --primary-hover: #d5f5e4; --focus: #ffc49f; --link: #b5dfcb; --error: #ffbaaa; --notice: #422f24; --map: #263b32; --cluster: #365f4d; --control-border: #80998c; --map-shadow: hsl(155 55% 7% / .65); }
+    :root[data-theme="contrast"] { color-scheme: dark; --ink: #fff; --muted: #fff; --line: #fff; --paper: #000; --accent: #ffff00; --surface: #000; --hover: #222; --primary: #ffff00; --on-primary: #000; --primary-hover: #fff; --focus: #00ffff; --link: #ffff00; --error: #ffbbaa; --notice: #000; --map: #000; --cluster: #fff; --control-border: #fff; --map-shadow: transparent; }
     * { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
-    body { display: grid; grid-template-columns: 380px minmax(0, 1fr); font: 14px/1.5 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--paper); }
-    #map { height: 100%; min-width: 0; background: var(--map); }
-    .panel { z-index: 1000; padding: 26px 22px 18px; overflow-y: auto; height: 100dvh; background: var(--paper); border-right: 1px solid var(--line); }
-    .eyebrow { text-transform: uppercase; letter-spacing: .15em; font-size: 10px; font-weight: 800; color: var(--accent); margin: 0 0 8px; }
-    h1 { font: 500 31px/1.08 Georgia, serif; letter-spacing: -.8px; margin: 0; max-width: 280px; }
-    .intro { color: var(--muted); margin: 12px 0 20px; font-size: 13px; }
-    .match-summary { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
-    .search-label { font-size: 12px; font-weight: 700; }
-    input, select, button, .sheet-link { width: 100%; min-height: 44px; font: inherit; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); padding: 10px 12px; }
+    body { height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; font: .9375rem/1.5 system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--paper); }
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+    .intro { color: var(--muted); margin: 8px 0 20px; }
+    .match-summary { font-size: .875rem; color: var(--muted); margin: 8px 0 0; }
+    input, select, button, .sheet-link { width: 100%; min-width: 0; min-height: 44px; font: inherit; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); padding: 9px 12px; }
     input, select { margin: 4px 0 0; }
     select { text-overflow: ellipsis; }
     input[type=search] { background: var(--surface); border-color: var(--control-border); }
-    button { cursor: pointer; font-weight: 650; }
+    button { cursor: pointer; font-weight: 650; overflow-wrap: anywhere; }
     button:hover, .sheet-link:hover { background: var(--hover); border-color: var(--control-border); }
-    button:disabled { cursor: wait; opacity: .65; }
+    button:disabled { cursor: default; opacity: .65; }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
     .primary:hover { background: var(--primary-hover); color: var(--on-primary); }
-    .actions, .filter-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
-    .actions { margin-top: 10px; }
-    #filter-count { font-weight: 400; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .actions > :is(button, a) { flex: 1 1 max-content; width: auto; max-width: 100%; }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, calc((100% - 10px) / 2))), 1fr)); gap: 10px; }
     .filter-grid label { min-width: 0; }
     .filter-wide { grid-column: 1 / -1; }
-    label { display: block; font-size: 12px; font-weight: 650; }
+    label { display: block; font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; }
     .sheet-link { display: flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 650; }
     [hidden] { display: none !important; }
     details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
-    summary { cursor: pointer; font-size: 13px; font-weight: 700; min-height: 44px; }
+    summary { cursor: pointer; font-size: .9375rem; font-weight: 700; min-height: 44px; }
     details[open] > summary { margin-bottom: 10px; }
-    .filters-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 10px; }
-    h2 { font-size: 13px; margin: 0; }
-    .text-button { width: auto; min-height: 44px; padding: 6px 8px; border: 0; background: none; color: var(--accent); font-size: 12px; }
+    .filters-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin: 0 0 10px; }
+    .filters-heading p { margin: 0; }
+    .filters-heading button { margin-inline-start: auto; }
+    .text-button { width: auto; min-height: 44px; padding: 6px 8px; border: 0; background: none; color: var(--accent); font-size: .875rem; }
     #location-form button { margin-top: 8px; }
     #radius { margin-bottom: 8px; }
-    #place-results button { margin-top: 8px; text-align: left; font-size: 13px; overflow-wrap: anywhere; }
-    .location-credit, .muted { color: var(--muted); font-size: 11px; line-height: 1.55; margin-top: 10px; }
-    #location-status { font-size: 12px; margin-top: 6px; }
+    #place-results button { margin-top: 8px; text-align: left; }
+    .location-credit, .muted { color: var(--muted); font-size: .875rem; line-height: 1.55; margin-top: 10px; overflow-wrap: anywhere; }
+    #location-status { font-size: .875rem; margin-top: 6px; overflow-wrap: anywhere; }
     a { color: var(--link); text-underline-offset: 3px; }
-    .status { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding: 14px 0 0; margin-top: 18px; }
+    .status { font-size: .875rem; color: var(--muted); border-top: 1px solid var(--line); padding: 14px 0 0; margin-top: 18px; overflow-wrap: anywhere; }
     .status.loading::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; }
     .status.error { color: var(--error); }
-    #empty-state { margin-top: 14px; padding: 12px; background: var(--notice); border-radius: 9px; font-size: 13px; }
+    #empty-state { margin-top: 14px; padding: 12px; background: var(--notice); border-radius: 9px; font-size: .875rem; }
     .nearby-list { list-style: none; padding: 0; margin: 0; }
-    .restaurant-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px; margin-top: 10px; font-size: 12px; overflow-wrap: anywhere; }
-    .restaurant-card strong { font: 600 17px/1.3 Georgia, serif; }
-    .restaurant-card button { margin-top: 10px; background: var(--hover); font-size: 12px; }
-    .unmapped-note { color: var(--error); font-size: 11px; margin: 8px 0 0; }
-    #results-note { font-size: 11px; color: var(--muted); margin: 0 0 8px; }
-    .leaflet-popup-content { line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
-    .leaflet-popup-content strong { font-size: 16px; }
+    .restaurant-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 16px; margin-top: 12px; font-size: .875rem; overflow-wrap: anywhere; }
+    .restaurant-card strong { font: 600 1.125rem/1.3 Georgia, serif; }
+    .restaurant-card button { background: var(--hover); }
+    .unmapped-note, .result-distance { margin: 8px 0 0; font-size: .875rem; }
+    .unmapped-note { color: var(--error); }
+    .result-distance, #results-note { color: var(--muted); }
+    #results-note { font-size: .875rem; margin: 0 0 8px; }
+    .leaflet-popup-content { max-width: calc(100vw - 92px); font-size: .875rem; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+    .leaflet-popup-content strong { font-size: 1rem; }
     .leaflet-container .leaflet-popup-content a { color: var(--link); display: inline-block; padding: 5px 0; }
+    .leaflet-control-attribution { font-size: .75rem; font-weight: 550; }
     .leaflet-control-attribution a { text-decoration: underline; }
     .leaflet-popup-content-wrapper { border-radius: 12px; }
     .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background: var(--cluster); }
     .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div { background: var(--primary); color: var(--on-primary); font-weight: 750; }
     input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
     input { accent-color: var(--primary); }
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); }
+    .leaflet-popup { filter: drop-shadow(0 3px 9px var(--map-shadow)); }
+    .leaflet-fade-anim .leaflet-popup { transition-timing-function: ease-out; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: none; }
     .leaflet-container a.leaflet-popup-close-button { color: var(--ink); }
     .leaflet-bar a, .leaflet-bar a:hover, .leaflet-container .leaflet-control-attribution { background: var(--surface); color: var(--ink); }
     .leaflet-bar a:hover { background: var(--hover); }
     .leaflet-bar a, .leaflet-bar { border-color: var(--control-border); }
     .leaflet-container .leaflet-control-attribution a { color: var(--link); }
+    .leaflet-container:focus-visible, .leaflet-container :focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
     :root[data-theme="contrast"] .restaurant-card, :root[data-theme="contrast"] #empty-state, :root[data-theme="contrast"] .leaflet-popup-content-wrapper { border: 2px solid var(--line); }
     #appearance { margin-top: 18px; }
     #update-app { margin-top: 10px; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; } }
-    body { height: 100dvh; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; }
-    .app-header { display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 12px; border-bottom: 1px solid var(--line); }
-    .app-header h1 { font-size: 21px; max-width: none; letter-spacing: -.4px; }
-    #view-caption { margin: 3px 0 0; font-size: 11px; color: var(--muted); }
-    .header-find { margin-left: auto; width: auto; font-size: 12px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+    }
+    .app-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
+    .app-header > div { flex: 1 1 9rem; min-width: 0; }
+    .app-header h1 { font: 600 1.3125rem/1.12 Georgia, serif; letter-spacing: -.02em; margin: 0; }
+    #view-caption { margin: 3px 0 0; font-size: .8125rem; color: var(--muted); }
+    .header-find { margin-inline-start: auto; width: auto; max-width: 100%; font-size: .875rem; }
     .back-button { width: auto; white-space: nowrap; }
     #map-stage { grid-row: 2; position: relative; min-height: 0; }
-    .map-actions { position: absolute; z-index: 900; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; max-width: calc(100% - 100px); }
-    .map-actions button { width: auto; font-size: 12px; box-shadow: 0 2px 8px #0002; }
-    #map { grid-row: 2; min-height: 0; height: 100%; }
-    .panel { grid-row: 2; height: 100%; max-height: none; width: 100%; border: 0; padding: 16px max(18px, calc((100% - 640px) / 2)) 28px; overflow-y: auto; }
-    .view > h2 { font: 500 30px/1.2 Georgia, serif; margin: 18px 0 8px; }
-    h3 { font-size: 14px; margin: 24px 0 12px; }
-    .search-steps { display: flex; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-    .search-steps button { min-width: 0; font-size: 12px; padding: 8px; }
-    [aria-current="step"], .bottom-nav [aria-current="page"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-    .bottom-nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--paper); }
-    .bottom-nav button { font-size: 12px; border-color: transparent; }
+    .map-actions { position: absolute; z-index: 900; top: 10px; left: max(54px, calc(env(safe-area-inset-left) + 54px)); right: max(12px, env(safe-area-inset-right)); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; pointer-events: none; }
+    .map-actions button { width: auto; max-width: 100%; font-size: .875rem; box-shadow: 0 2px 8px var(--map-shadow); pointer-events: auto; }
+    #map { min-width: 0; min-height: 0; height: 100%; background: var(--map); }
+    .panel { grid-row: 2; min-width: 0; padding: 16px max(18px, env(safe-area-inset-right), calc((100% - 640px) / 2)) 28px max(18px, env(safe-area-inset-left), calc((100% - 640px) / 2)); overflow: auto; overscroll-behavior-y: contain; scroll-padding-block: 12px; }
+    .view > h2 { font: 500 1.875rem/1.2 Georgia, serif; margin: 18px 0 8px; }
+    h3 { font-size: 1rem; margin: 24px 0 12px; }
+    .search-steps, .bottom-nav { display: flex; flex-wrap: wrap; }
+    .search-steps { gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .search-steps button, .bottom-nav button { width: auto; min-width: max-content; font-size: .875rem; padding: 8px; }
+    .search-steps button { flex: 1 1 calc((100% - 16px) / 3); }
+    [aria-current="step"], .bottom-nav [aria-current="page"] { background: var(--hover); color: var(--ink); border-color: var(--primary); box-shadow: inset 0 -3px var(--primary); }
+    .bottom-nav { gap: 6px; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); border-top: 1px solid var(--line); background: var(--paper); }
+    .bottom-nav button { flex: 1 1 calc((100% - 18px) / 4); border-color: transparent; }
     .check-label { display: flex; align-items: center; gap: 10px; margin: 14px 0; min-height: 44px; }
-    .check-label input { width: 20px; min-height: 20px; height: 20px; margin: 0; }
+    .check-label input { flex: 0 0 20px; width: 20px; min-height: 20px; height: 20px; margin: 0; }
     textarea { color: var(--ink); background: var(--surface); width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 9px; margin-top: 4px; }
-    #personal-form label, #sort-results, #share-link { margin-top: 12px; }
+    #personal-form label, label[for="sort-results"], label[for="sort-direction"] { margin-top: 12px; }
+    #share-link, #restaurant-link { font-family: "Cascadia Mono", "SF Mono", "DejaVu Sans Mono", ui-monospace, monospace; font-variant-numeric: slashed-zero; }
     #share-panel { padding: 16px; border: 1px solid var(--line); border-radius: 12px; margin-top: 16px; }
-    #restaurant-details { font-size: 15px; line-height: 1.8; }
+    .share-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .share-heading h3 { margin: 0; }
+    #restaurant-details { line-height: 1.8; overflow-wrap: anywhere; }
     .continue-button { margin-top: 16px; }
     #location-controls { margin-top: 26px; }
-    .restaurant-card { margin-top: 14px; padding: 18px; }
     @media (max-width: 480px) {
-      .app-header { gap: 8px; padding-left: 12px; padding-right: 12px; }
-      .app-header h1 { font-size: 18px; }
-      .header-find { max-width: 100px; font-size: 11px; padding: 8px; }
-      .back-button { padding: 8px; font-size: 12px; }
-      .view > h2 { font-size: 28px; }
+      .app-header { gap: 8px; padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+      .app-header h1 { font-size: 1.125rem; }
+      .header-find, .back-button { padding-inline: 8px; }
+      .view > h2 { font-size: 1.75rem; }
     }
   </style>
 </head>
 <body>
   <header class="app-header">
     <button id="view-back" class="back-button" type="button" hidden>← Back</button>
-    <div><h1>Restaurant Bucket List</h1><p id="view-caption">Your next great meal</p></div>
+    <div><h1>Restaurant Bucket List</h1><p id="view-caption">Loading restaurants…</p></div>
     <button type="button" class="header-find" data-view="find">Find a restaurant</button>
   </header>
   <div id="map-stage"><main id="map" aria-label="Restaurant map"></main>
@@ -171,8 +195,7 @@
       <h2 id="filters-heading" tabindex="-1">What sounds good?</h2>
       <p class="intro">Choose as much or as little as you like.</p>
     <div id="filter-controls">
-      <p id="filter-count" class="muted"></p>
-    <div class="filters-heading"><h2>Make it your kind of meal</h2><button id="reset-filters" class="text-button" type="button">Clear filters</button></div>
+    <div class="filters-heading"><p id="filter-count" class="muted" role="status"></p><button id="reset-filters" class="text-button" type="button">Clear filters</button></div>
     <div class="filter-grid">
       <label for="cuisine">Cuisine<select id="cuisine"><option value="">All cuisines</option></select></label>
       <label for="price">Price<select id="price"><option value="">All prices</option></select></label>
@@ -190,12 +213,14 @@
     <section id="view-results" class="view" hidden aria-labelledby="results-heading">
       <h2 id="results-heading" tabindex="-1">Pick your next meal</h2>
       <div class="actions"><button type="button" data-view="filters">Edit filters</button><button type="button" class="primary" data-view="map">View map</button></div>
-      <div class="actions"><button id="pick-restaurant" type="button">Pick somewhere for me</button><button id="share-shortlist" type="button">Share these filters</button></div>
+      <div class="actions"><button id="pick-restaurant" type="button">Pick somewhere for me</button><button id="share-shortlist" type="button" aria-controls="share-panel" aria-expanded="false">Share these filters</button></div>
       <label for="sort-results">Sort restaurants<select id="sort-results"><option value="auto">Recommended order</option><option value="name">Restaurant name</option><option value="nearest">Distance from chosen location</option><option value="priority">Priority</option><option value="price">Price</option><option value="cuisine">Cuisine</option><option value="city">City / location</option><option value="area">Neighbourhood</option></select></label>
       <label for="sort-direction">Sort direction<select id="sort-direction"><option value="asc">Ascending</option><option value="desc">Descending</option></select></label>
       <p class="muted">Distance uses the place selected in Find or Near me. Choose Any distance to order the whole list. Missing values stay at the end in either direction.</p>
       <div id="discovery-message" role="status" aria-live="polite"></div>
-      <section id="share-panel" hidden aria-label="Share link"><button id="close-share" type="button" class="text-button">Close sharing</button><h3>Share a shortlist</h3><p>Only public filters are shared. Your notes, ratings, favourites and visited status are never included.</p>
+      <section id="share-panel" hidden aria-labelledby="share-heading">
+        <div class="share-heading"><h3 id="share-heading" tabindex="-1">Share a shortlist</h3><button id="close-share" type="button" class="text-button">Close sharing</button></div>
+        <p>Only public filters are shared. Your notes, ratings, favourites and visited status are never included.</p>
         <label class="check-label"><input id="share-location" type="checkbox"> Include nearby centre / map area (reveals that location)</label>
         <button id="build-share" type="button">Create share link</button>
         <label for="share-link">Link to share<input id="share-link" type="text" readonly></label>
@@ -259,7 +284,10 @@
     const CACHE_KEY = 'restaurantBucketMap.sheetData.v3';
 
 
-    const map = L.map('map').setView([54, -2.5], 6);
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const cameraOptions = (options = {}) => reducedMotion?.matches ? { ...options, animate: false } : options;
+    const map = L.map('map', { inertia: !reducedMotion?.matches }).setView([54, -2.5], 6);
+    reducedMotion?.addEventListener?.('change', () => { map.options.inertia = !reducedMotion.matches; });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap contributors'
@@ -390,7 +418,7 @@
       }
     }
 
-    function popupHtml(item) {
+    function popupHtml(item, { showName = true } = {}) {
       const location = [item.area, item.city].filter(Boolean).map(escapeHtml).join(', ');
       const details = [item.priority, item.price].filter(Boolean).map(escapeHtml).join(' · ');
       const mapsUrl = safeHttpUrl(item.maps) || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([item.name, item.area, item.city].filter(Boolean).join(', '))}`;
@@ -399,7 +427,7 @@
       if (websiteUrl) links.push(`<a href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener">Website</a>`);
 
       return [
-        `<strong>${escapeHtml(item.name)}</strong>`,
+        showName ? `<strong>${escapeHtml(item.name)}</strong>` : '',
         location,
         item.cuisine ? `<em>${escapeHtml(item.cuisine)}</em>` : '',
         details,
@@ -415,7 +443,7 @@
       const query = normalise(searchInput.value);
       const filters = Object.fromEntries(Object.keys(filterLabels).map(field => [field, document.getElementById(field).value]));
       const activeCount = Object.values(filters).filter(Boolean).length;
-      document.getElementById('filter-count').textContent = activeCount ? `(${activeCount} active)` : '';
+      document.getElementById('filter-count').textContent = activeCount ? `${activeCount} active ${activeCount === 1 ? 'filter' : 'filters'}` : '';
       let visible = 0;
       let unmapped = 0;
 
@@ -455,10 +483,19 @@
         const li = document.createElement('li');
         li.className = 'restaurant-card';
         li.innerHTML = popupHtml(item);
+        const actions = document.createElement('div');
+        actions.className = 'actions';
         if (marker) {
+          if (distance !== null) {
+            const note = document.createElement('p');
+            note.className = 'result-distance';
+            note.textContent = `${distance.toFixed(1)} miles away (straight line)`;
+            li.appendChild(note);
+          }
           const button = document.createElement('button');
           button.type = 'button';
-          button.textContent = distance === null ? `Show ${item.name} on map` : `${item.name} · ${distance.toFixed(1)} miles`;
+          button.textContent = 'Show on map';
+          button.ariaLabel = `Show on map: ${item.name}`;
           button.addEventListener('click', () => {
             if (typeof showRestaurantMap === 'function') showRestaurantMap(item);
             else {
@@ -466,7 +503,7 @@
               group.zoomToShowLayer(marker, () => marker.openPopup());
             }
           });
-          li.appendChild(button);
+          actions.appendChild(button);
         } else {
           const note = document.createElement('p');
           note.className = 'unmapped-note';
@@ -482,22 +519,30 @@
         if (typeof openDetails === 'function') {
           const details = document.createElement('button');
           details.type = 'button';
-          details.textContent = `Details & save: ${item.name}`;
+          details.textContent = 'Details & save';
+          details.ariaLabel = `Details & save: ${item.name}`;
           details.addEventListener('click', () => openDetails(item));
-          li.appendChild(details);
+          actions.appendChild(details);
         }
+        if (actions.children.length) li.appendChild(actions);
         list.appendChild(li);
       });
-      if (!nearby.length) list.textContent = 'No restaurants match. Try a larger radius or clear your filters.';
-      document.getElementById('empty-state').hidden = visible !== 0 || !data.length;
       const mappedVisible = visible - unmapped;
-      document.getElementById('match-summary').textContent = `${visible.toLocaleString('en-GB')} matches · ${mappedVisible.toLocaleString('en-GB')} on the map${unmapped ? ` · ${unmapped} without coordinates` : ''}`;
-      mapSummary = `${mappedVisible.toLocaleString('en-GB')} restaurants on the map`;
+      const unavailable = Boolean(loadError && !data.length);
+      const unavailableMessage = 'Restaurant list unavailable. Refresh in More to try again.';
+      const emptyState = document.getElementById('empty-state');
+      emptyState.hidden = !unavailable && (visible !== 0 || !data.length);
+      emptyState.textContent = unavailable ? unavailableMessage : 'No restaurants match these filters. Try a different cuisine, a wider radius, or clear your filters.';
+      document.getElementById('match-summary').textContent = unavailable ? unavailableMessage : `${visible.toLocaleString('en-GB')} matches · ${mappedVisible.toLocaleString('en-GB')} on the map${unmapped ? ` · ${unmapped} without coordinates` : ''}`;
+      mapSummary = unavailable ? unavailableMessage : `${mappedVisible.toLocaleString('en-GB')} ${mappedVisible === 1 ? 'restaurant' : 'restaurants'} on the map`;
+      if (loadError && !unavailable) mapSummary += ' · Live data unavailable. Refresh in More.';
       if (!document.getElementById('map').hidden) document.getElementById('view-caption').textContent = mapSummary;
       const totalMapped = data.filter(item => item.coords).length;
       const suffix = unmapped ? ` · ${unmapped} filtered result${unmapped === 1 ? '' : 's'} missing or invalid Latitude/Longitude` : '';
       status.className = loading ? 'status loading' : totalMapped && !loadError ? 'status' : 'status error';
-      status.textContent = `${mappedVisible} marker${mappedVisible === 1 ? '' : 's'} shown · ${totalMapped}/${data.length} rows mapped${latestLoadLabel ? ` · ${latestLoadLabel}` : ''}${suffix}${loading ? ' · Refreshing…' : ''}${loadError ? ` · Live refresh failed: ${loadError}` : ''}`;
+      status.textContent = unavailable
+        ? `Could not load the restaurant list. ${loadError} Use Refresh data to try again.`
+        : `${mappedVisible} marker${mappedVisible === 1 ? '' : 's'} shown · ${totalMapped}/${data.length} rows mapped${latestLoadLabel ? ` · ${latestLoadLabel}` : ''}${suffix}${loading ? ' · Refreshing…' : ''}${loadError ? ` · Live refresh failed: ${loadError} Showing previously loaded restaurants. Use Refresh data to try again.` : ''}`;
     }
 
     function distanceMiles(a, b) {
@@ -541,12 +586,7 @@
       clearTimeout(loadTimeout);
       refreshButton.disabled = false;
       loadError = message;
-      if (data.length) {
-        render();
-      } else if (!loadCachedData(message)) {
-        status.className = 'status error';
-        status.textContent = `${message} Check that the Google Sheet is shared as “Anyone with the link – Viewer”, then refresh.`;
-      }
+      if (data.length || !loadCachedData(message)) render();
     }
 
     function googleSheetLoaded(response) {

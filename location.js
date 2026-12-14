@@ -29,12 +29,12 @@ function focusLocation() {
   if (searchCircle) map.removeLayer(searchCircle);
   if (document.getElementById('radius').value === 'all') {
     searchCircle = null;
-    if (!document.getElementById('map').hidden) map.setView([locationOrigin.lat, locationOrigin.lon], 10);
+    if (!document.getElementById('map').hidden) map.setView([locationOrigin.lat, locationOrigin.lon], 10, cameraOptions());
     return;
   }
   searchCircle = L.circle([locationOrigin.lat, locationOrigin.lon], { radius: Number(document.getElementById('radius').value || 10) * 1609.344, color: '#164e43', weight: 1, fillOpacity: 0.04 }).addTo(map);
   const bounds = searchCircle.getBounds();
-  if (!document.getElementById('map').hidden) map.fitBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20], maxZoom: 14 });
+  if (!document.getElementById('map').hidden) map.fitBounds(bounds, cameraOptions({ paddingTopLeft: [20, 20], paddingBottomRight: [20, 20], maxZoom: 14 }));
 }
 
 // Explicit submissions only: no autocomplete or background geocoding.
@@ -114,7 +114,7 @@ function clearLocation() {
   locationStatus.textContent = '';
   placeResults.replaceChildren();
   document.getElementById('clear-location').hidden = true;
-  map.setView([54, -2.5], 6);
+  map.setView([54, -2.5], 6, cameraOptions());
   render();
 }
 document.getElementById('clear-location').addEventListener('click', clearLocation);
